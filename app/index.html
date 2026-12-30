@@ -49,6 +49,7 @@
       <button class="navtab" data-view="pv14000"><svg class="uiIcon icon-solar" aria-hidden="true"><use href="#i-sun"></use></svg><span>PV14000</span></button>
       <button class="navtab" data-view="pv9000"><svg class="uiIcon icon-solar" aria-hidden="true"><use href="#i-sun"></use></svg><span>PV9000</span></button>
       <button class="navtab" data-view="matrix"><svg class="uiIcon icon-ups" aria-hidden="true"><use href="#i-ups"></use></svg><span>UPS Matrix</span></button>
+      <button class="navtab" data-view="private-kpi"><svg class="uiIcon icon-battery" aria-hidden="true"><use href="#i-battery"></use></svg><span>All 4 KPIs · Dyness</span><em>NEW</em></button>
       <button class="navtab" data-view="combined"><svg class="uiIcon icon-smart" aria-hidden="true"><use href="#i-bolt"></use></svg><span>Combined</span></button>
       <button class="navtab" data-view="flow"><svg class="uiIcon icon-grid" aria-hidden="true"><use href="#i-systems"></use></svg><span>Energy Flow</span></button>
       <button class="navtab" data-view="intelligence"><svg class="uiIcon icon-smart" aria-hidden="true"><use href="#i-target"></use></svg><span>Intelligence</span></button>
@@ -68,7 +69,7 @@
     <div class="siteTitles">
       <div class="eyebrow">MASTER SOLAR COMMAND CENTER</div>
       <h1>Raja Fraz Solar Estate</h1>
-      <p>11.14 kWp installed and logger-configured • PV14000 + PV9000 automatic live monitoring</p>
+      <p>11.14 kWp installed • PV14000 + PV9000 + Matrix UPS • private native Dyness KPIs</p>
     </div>
     <div class="headerStatus">
       <div class="statusChip iconInline" id="weather"><svg class="uiIcon icon-neutral" aria-hidden="true"><use href="#i-cloud"></use></svg><span>Gujrat</span></div>
@@ -803,8 +804,24 @@
     <section id="health" class="view">
       <div class="pageShell"><div class="pageTitle"><div><div class="eyebrow">SYSTEM SUPERVISION</div><h2 class="titleWithIcon"><svg class="uiIcon icon-health" aria-hidden="true"><use href="#i-health"></use></svg><span>Health, Topology & Connectivity</span></h2><p>Four monitored sources (PV14000, PV9000, Matrix and Tuya) with safeguards that prevent double counting.</p></div><span class="statusPill good" id="healthPill">CHECKING</span></div><div class="healthGrid four"><article class="healthCard"><h3 class="titleWithIcon"><svg class="uiIcon icon-pv14000" aria-hidden="true"><use href="#i-inverter"></use></svg><span>PV14000 • dedicated logger</span></h3><div id="pv14000Health"></div></article><article class="healthCard"><h3 class="titleWithIcon"><svg class="uiIcon icon-pv9000" aria-hidden="true"><use href="#i-inverter"></use></svg><span>PV9000 • 1 live string</span></h3><div id="pv9000Health"></div></article><article class="healthCard"><h3 class="titleWithIcon"><svg class="uiIcon icon-ups" aria-hidden="true"><use href="#i-ups"></use></svg><span>Matrix UPS</span></h3><div id="matrixHealth"></div></article><article class="healthCard masterHealthCard"><h3 class="titleWithIcon"><svg class="uiIcon icon-health" aria-hidden="true"><use href="#i-health"></use></svg><span>Master Site</span></h3><div id="combinedHealth"></div></article></div><article class="topologyCard healthTopology"><div class="eyebrow">ACTIVE TOPOLOGY RULES</div><h3 class="titleWithIcon"><svg class="uiIcon icon-neutral" aria-hidden="true"><use href="#i-systems"></use></svg><span>PV14000 + PV9000 → monitored site totals • PV9000 → Matrix UPS + Smart Load</span></h3><div class="topologyRules"><span>✓ PV14000 = 6.78 kWp • dedicated logger configured</span><span>✓ PV9000 = 1 string = 8×545 W = 4.36 kWp</span><span>✓ Total monitored PV capacity = 11.14 kWp</span><span>✓ Matrix AC input is internal, not utility grid</span><span>✓ Matrix downstream load is not double-counted</span><span>✓ Smart Load belongs to PV9000</span></div></article><div class="notice healthNotice" id="diagnosticNotice">Waiting for diagnostics…</div></div>
     </section>
+    <section id="private-kpi" class="view">
+      <div class="pageShell">
+        <div class="pageTitle"><div><div class="eyebrow">PRIVATE LIVE TELEMETRY</div><h2>All Four Devices · KPI edition</h2><p>PV9000, PV14000, Matrix and native Dyness DL5.0F. Data remains private; existing history and Tuya views are unchanged.</p></div><a href="/private-kpi.html" target="_blank" rel="noopener noreferrer">Full-screen KPI display ↗</a></div>
+        <iframe id="privateKpiFrame" title="Private four-device KPI dashboard" referrerpolicy="no-referrer" style="width:100%;height:clamp(900px,110vw,1900px);border:0;border-radius:20px;background:#0b1423" loading="lazy"></iframe>
+      </div>
+    </section>
   </main>
 
   <script src="dashboard.js?v=386"></script>
+<script>
+(()=>{const frame=document.getElementById("privateKpiFrame"),button=document.querySelector('.navtab[data-view="private-kpi"]');
+if(!frame||!button)return;
+let key=new URLSearchParams(location.hash.slice(1)).get("access");
+if(key){if(!/^[A-Za-z0-9_-]{43}$/.test(key))key=null;history.replaceState(null,"",location.pathname+location.search);}
+function show(){if(frame.getAttribute("src")&&frame.getAttribute("src")!=="about:blank")return;frame.src="/private-kpi.html"+(key?"#access="+encodeURIComponent(key):"");key=null;}
+document.querySelectorAll(".navtab").forEach(b=>b.addEventListener("click",()=>{if(b===button)show();else if(frame.getAttribute("src"))frame.src="about:blank";}));
+if(button.classList.contains("active")||key){if(!button.classList.contains("active"))button.click();else show();}
+})();
+</script>
 </body>
 </html>
