@@ -817,7 +817,7 @@
 (()=>{const frame=document.getElementById("privateKpiFrame"),button=document.querySelector('.navtab[data-view="private-kpi"]');
 if(!frame||!button)return;
 let key=new URLSearchParams(location.hash.slice(1)).get("access");
-if(key){if(!/^[A-Za-z0-9_-]{43}$/.test(key))key=null;history.replaceState(null,"",location.pathname+location.search);}
+if(key){if(!/^[A-Za-z0-9_-]{43}$/.test(key))key=null;window.history.replaceState(null,"",location.pathname+location.search);}
 function show(){if(frame.getAttribute("src")&&frame.getAttribute("src")!=="about:blank")return;frame.src="/private-kpi.html"+(key?"#access="+encodeURIComponent(key):"");key=null;}
 document.querySelectorAll(".navtab").forEach(b=>b.addEventListener("click",()=>{if(b===button)show();else if(frame.getAttribute("src"))frame.src="about:blank";}));
 if(button.classList.contains("active")||key){if(!button.classList.contains("active"))button.click();else show();}
