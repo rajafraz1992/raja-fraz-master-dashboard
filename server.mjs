@@ -1970,6 +1970,23 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     if (url.pathname === "/api/master/wake") return json(res, 200, wakeAllSources());
+    // Private native Dyness and four-device telemetry. Forward only a scoped
+    // dashboard access token to the fixed private reader, never vendor credentials.
+    if (url.pathname === "/api/master/private-kpi") {
+      if (req.method !== "GET") return json(res, 405, { ok: false });
+      const bearer = String(req.headers.authorization || "");
+      if (!/^Bearer [A-Za-z0-9_-]{43}$/.test(bearer)) return json(res, 401, { ok: false });
+      try {
+        const upstream = await fetch("https://raja-solar-master-private.onrender.com/v1/dashboard", {
+          headers: { Authorization: bearer, Accept: "application/json" },
+          signal: AbortSignal.timeout(85000), redirect: "error"
+        });
+        if (upstream.status === 401) return json(res, 401, { ok: false });
+        if (!upstream.ok) return json(res, 503, { ok: false, error: "Private source unavailable" });
+        const payload = await upstream.json();
+        return json(res, 200, { ok: true, pv9000: payload.pv9000, pv14000: payload.pv14000, matrix: payload.matrix, battery: payload.battery });
+      } catch { return json(res, 503, { ok: false, error: "Private source unavailable" }); }
+    }
     if (url.pathname === "/api/master/live") return json(res, 200, await fetchLive());
     if (url.pathname === "/api/master/energy") return json(res, 200, await fetchEnergy(String(url.searchParams.get("period") || "T")));
     if (url.pathname === "/api/master/history") return json(res, 200, await fetchHistory(Math.max(1, Math.min(720, num(url.searchParams.get("hours"), 24)))));
